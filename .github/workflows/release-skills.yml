@@ -1,0 +1,25 @@
+name: Publish skills on Release tags
+
+on:
+  push:
+    tags:
+      - "Release_*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged revision
+        uses: actions/checkout@v4
+
+      - name: Package configured skills
+        run: python3 scripts/package_skills.py
+
+      - name: Publish skill packages to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/**/*.zip
+          fail_on_unmatched_files: true
